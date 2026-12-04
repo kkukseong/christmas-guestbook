@@ -3,22 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2026 연말 & 2027 새해 방명록 🎄</title>
-  <!-- 구글 폰트: 감성적인 명조 & 깔끔한 본문 폰트 -->
+  <title>2026 연말 & 2027 새해 트리 방명록 🎄</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Pretendard:wght@400;600&display=swap" rel="stylesheet">
-  <!-- Supabase JS SDK -->
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Pretendard:wght@400;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-top: #0b192c;
-      --bg-bottom: #1e3e62;
-      --card-bg: rgba(255, 255, 255, 0.94);
+      --bg-top: #091526;
+      --bg-bottom: #183454;
+      --card-bg: rgba(255, 255, 255, 0.95);
       --accent-red: #c0392b;
       --accent-green: #1e6f5c;
-      --gold: #d4af37;
+      --gold: #f1c40f;
       --text-dark: #222222;
-      --text-muted: #666666;
+      --text-muted: #64748b;
     }
 
     * {
@@ -34,10 +32,10 @@
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
-      padding-bottom: 60px;
+      padding-bottom: 80px;
     }
 
-    /* 눈 내리는 배경 캔버스 */
+    /* 눈 내리는 배경 */
     #snow-canvas {
       position: fixed;
       top: 0;
@@ -48,25 +46,65 @@
       z-index: 1;
     }
 
+    /* BGM 토글 버튼 & 숨겨진 유튜브 플레이어 */
+    .bgm-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 90;
+      background: rgba(9, 21, 38, 0.8);
+      border: 1px solid var(--gold);
+      color: #fef08a;
+      padding: 8px 14px;
+      border-radius: 24px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      transition: all 0.2s;
+    }
+
+    .bgm-btn:hover { transform: scale(1.05); }
+    .bgm-btn.playing {
+      background: rgba(30, 111, 92, 0.9);
+      border-color: #6ee7b7;
+      color: #ffffff;
+    }
+
+    #yt-bgm-wrapper {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+    }
+
     .container {
       max-width: 640px;
       margin: 0 auto;
-      padding: 48px 20px 20px;
+      padding: 56px 20px 20px;
       position: relative;
       z-index: 2;
     }
 
     header {
       text-align: center;
-      margin-bottom: 36px;
+      margin-bottom: 30px;
     }
 
     .badge {
       display: inline-block;
-      background: rgba(212, 175, 55, 0.2);
+      background: rgba(241, 196, 15, 0.15);
       border: 1px solid var(--gold);
-      color: #f9e79f;
-      font-size: 0.85rem;
+      color: #fef08a;
+      font-size: 0.82rem;
       padding: 4px 14px;
       border-radius: 20px;
       margin-bottom: 12px;
@@ -75,16 +113,16 @@
 
     header h1 {
       font-family: 'Gowun Batang', serif;
-      font-size: 2rem;
+      font-size: 1.95rem;
       font-weight: 700;
       line-height: 1.35;
       margin-bottom: 10px;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
     }
 
     header p {
       color: #cbd5e1;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       line-height: 1.5;
     }
 
@@ -93,9 +131,9 @@
       background: var(--card-bg);
       color: var(--text-dark);
       border-radius: 18px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      margin-bottom: 36px;
+      margin-bottom: 42px;
       border-top: 5px solid var(--accent-red);
     }
 
@@ -146,7 +184,6 @@
       font-size: 0.95rem;
       background: #ffffff;
       color: var(--text-dark);
-      transition: border-color 0.2s;
     }
 
     input:focus, textarea:focus {
@@ -156,7 +193,7 @@
 
     textarea {
       resize: vertical;
-      min-height: 95px;
+      min-height: 85px;
       margin-bottom: 14px;
       line-height: 1.5;
     }
@@ -174,29 +211,20 @@
       transition: background 0.2s, transform 0.1s;
     }
 
-    .submit-btn:hover {
-      background: #165647;
-    }
+    .submit-btn:hover { background: #165647; }
+    .submit-btn:active { transform: scale(0.99); }
+    .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
 
-    .submit-btn:active {
-      transform: scale(0.99);
-    }
-
-    .submit-btn:disabled {
-      background: #94a3b8;
-      cursor: not-allowed;
-    }
-
-    /* 방명록 리스트 영역 */
-    .list-header {
+    /* 트리 섹션 헤더 */
+    .tree-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
       padding: 0 4px;
     }
 
-    .list-header h2 {
+    .tree-header h2 {
       font-family: 'Gowun Batang', serif;
       font-size: 1.25rem;
     }
@@ -208,148 +236,225 @@
       font-size: 0.85rem;
     }
 
-    .guestbook-list {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
+    /* 커다란 크리스마스 트리 무대 */
+    .tree-stage {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      aspect-ratio: 4 / 5;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 243, 176, 0.12) 0%, rgba(9, 21, 38, 0.4) 75%);
+      border-radius: 24px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
     }
 
-    .entry-card {
-      background: var(--card-bg);
-      color: var(--text-dark);
-      border-radius: 16px;
+    .tree-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .star-glow {
+      animation: pulseStar 2s infinite alternate ease-in-out;
+      transform-origin: 200px 44px;
+    }
+
+    @keyframes pulseStar {
+      from { transform: scale(0.95); filter: drop-shadow(0 0 6px #fde047); }
+      to { transform: scale(1.08); filter: drop-shadow(0 0 16px #facc15); }
+    }
+
+    /* 트리에 매달리는 오너먼트 + 이름표 */
+    .tree-ornaments-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ornament-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      background: none;
+      border: none;
+      z-index: 5;
+      animation: swing 3s infinite ease-in-out;
+      transition: transform 0.2s;
+    }
+
+    .ornament-item:hover {
+      z-index: 15;
+      transform: translate(-50%, -50%) scale(1.18);
+      animation-play-state: paused;
+    }
+
+    @keyframes swing {
+      0%, 100% { transform: translate(-50%, -50%) rotate(-3deg); }
+      50% { transform: translate(-50%, -50%) rotate(3deg); }
+    }
+
+    .ornament-icon {
+      font-size: 2.05rem;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+      line-height: 1;
+    }
+
+    .ornament-name {
+      margin-top: 3px;
+      background: rgba(255, 255, 255, 0.94);
+      color: #1e293b;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+      max-width: 76px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border: 1px solid #e2e8f0;
+    }
+
+    .tree-hint {
+      text-align: center;
+      margin-top: 12px;
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    /* 메시지 상세 보기 팝업 (모달) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
       padding: 20px;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
-      animation: fadeIn 0.4s ease;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+      animation: fadeIn 0.2s ease;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
-    .entry-top {
+    .letter-card {
+      background: #fffdf9;
+      color: #1e293b;
+      width: 100%;
+      max-width: 420px;
+      border-radius: 20px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      border-top: 6px solid var(--accent-red);
+      position: relative;
+    }
+
+    .letter-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 8px;
+      border-bottom: 1px dashed #cbd5e1;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
     }
 
-    .entry-author {
+    .letter-author {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 600;
-      font-size: 1rem;
+      font-size: 1.1rem;
+      font-weight: 700;
     }
 
-    .entry-ornament {
-      font-size: 1.3rem;
+    .letter-icon {
+      font-size: 1.6rem;
     }
 
-    .entry-meta {
+    .close-modal-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: #475569;
+    }
+
+    .letter-body {
+      font-family: 'Gowun Batang', serif;
+      font-size: 1.05rem;
+      line-height: 1.75;
+      color: #334155;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 100px;
+      margin-bottom: 20px;
+      background: #faf6f0;
+      padding: 16px;
+      border-radius: 12px;
+    }
+
+    .letter-footer {
       display: flex;
+      justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      font-size: 0.8rem;
-      color: var(--text-muted);
+      font-size: 0.82rem;
+      color: #64748b;
     }
 
     .delete-btn {
       background: none;
-      border: none;
-      color: #94a3b8;
-      cursor: pointer;
+      border: 1px solid #fecaca;
+      color: var(--accent-red);
+      padding: 5px 10px;
+      border-radius: 8px;
       font-size: 0.8rem;
-      text-decoration: underline;
+      cursor: pointer;
     }
 
     .delete-btn:hover {
-      color: var(--accent-red);
-    }
-
-    .entry-message {
-      font-size: 0.96rem;
-      line-height: 1.6;
-      white-space: pre-wrap;
-      word-break: break-word;
-      color: #334155;
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 16px;
-      color: #cbd5e1;
+      background: #fef2f2;
     }
 
     @media (max-width: 480px) {
-      header h1 { font-size: 1.65rem; }
+      header h1 { font-size: 1.6rem; }
       .input-row { grid-template-columns: 1fr; }
-    }
-/* BGM 토글 버튼 & 숨겨진 유튜브 플레이어 */
-    .bgm-btn {
-      position: fixed;
-      top: 18px;
-      right: 18px;
-      z-index: 99;
-      background: rgba(11, 25, 44, 0.75);
-      border: 1px solid var(--gold);
-      color: #f9e79f;
-      padding: 8px 14px;
-      border-radius: 24px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      transition: all 0.2s;
-    }
-
-    .bgm-btn:hover {
-      transform: scale(1.05);
-      background: rgba(212, 175, 55, 0.25);
-    }
-
-    .bgm-btn.playing {
-      background: rgba(30, 111, 92, 0.85);
-      border-color: #6ee7b7;
-      color: #ffffff;
-    }
-
-    #yt-bgm-wrapper {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0.01;
-      pointer-events: none;
-      bottom: 0;
-      left: 0;
-      overflow: hidden;
+      .ornament-icon { font-size: 1.75rem; }
+      .ornament-name { font-size: 0.66rem; max-width: 62px; }
     }
   </style>
 </head>
 <body>
-<!-- BGM 컨트롤 버튼 & 숨겨진 유튜브 프레임 -->
+  <canvas id="snow-canvas"></canvas>
+
+  <!-- BGM 컨트롤 버튼 & 숨겨진 유튜브 플레이어 -->
   <button type="button" class="bgm-btn" id="bgm-toggle" onclick="toggleBgm()">
     🔇 캐럴 켜기
   </button>
   <div id="yt-bgm-wrapper">
     <div id="yt-player"></div>
   </div>
-  <canvas id="snow-canvas"></canvas>
 
   <div class="container">
     <header>
       <div class="badge">MERRY CHRISTMAS & HAPPY NEW YEAR</div>
       <h1>따뜻한 연말, 서로의 안부를<br>트리에 걸어주세요 ✨</h1>
-      <p>올 한 해도 정말 고생 많았어요. 소중한 사람들에게<br>따스한 연말 인사와 새해 덕담을 남겨주세요!</p>
+      <p>장식을 고르고 메시지를 남기면 트리에 오너먼트가 달립니다.<br>트리의 장식을 클릭해 친구들의 편지를 읽어보세요!</p>
     </header>
 
     <!-- 방명록 작성 폼 -->
@@ -363,41 +468,100 @@
           <button type="button" class="ornament-btn" data-icon="🎁">🎁</button>
           <button type="button" class="ornament-btn" data-icon="🕯️">🕯️</button>
           <button type="button" class="ornament-btn" data-icon="🥂">🥂</button>
+          <button type="button" class="ornament-btn" data-icon="🔔">🔔</button>
+          <button type="button" class="ornament-btn" data-icon="🧸">🧸</button>
         </div>
 
         <div class="input-row">
-          <input type="text" id="nickname" placeholder="이름 또는 닉네임" maxlength="15" required />
+          <input type="text" id="nickname" placeholder="이름 또는 닉네임" maxlength="10" required />
           <input type="password" id="password" placeholder="삭제용 비밀번호 (4자리)" maxlength="12" required />
         </div>
 
         <textarea id="message" placeholder="여기에 따뜻한 연말 & 새해 인사를 적어주세요!" maxlength="500" required></textarea>
 
-        <button type="submit" class="submit-btn" id="submit-btn">메시지 남기기 ❄️</button>
+        <button type="submit" class="submit-btn" id="submit-btn">트리에 장식 걸기 ❄️</button>
       </form>
     </section>
 
-    <!-- 방명록 목록 -->
+    <!-- 커다란 크리스마스 트리 영역 -->
     <section>
-      <div class="list-header">
-        <h2>도착한 마음들</h2>
-        <span class="count-badge" id="total-count">0개의 메시지</span>
+      <div class="tree-header">
+        <h2>우리들의 크리스마스 트리</h2>
+        <span class="count-badge" id="total-count">0개의 장식</span>
       </div>
-      <div class="guestbook-list" id="guestbook-list">
-        <div class="empty-state">메시지를 불러오는 중입니다...</div>
+
+      <div class="tree-stage">
+        <!-- SVG 크리스마스 트리 그래픽 -->
+        <svg class="tree-svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet">
+          <!-- 트리 기둥 -->
+          <rect x="176" y="415" width="48" height="55" rx="6" fill="#5c3a21" />
+          <rect x="176" y="415" width="24" height="55" rx="4" fill="#4a2e1a" />
+          <!-- 바닥 눈 언덕 -->
+          <ellipse cx="200" cy="472" rx="150" ry="18" fill="rgba(255, 255, 255, 0.18)" />
+          <!-- 트리 잎 3단 -->
+          <polygon points="200,195 55,420 345,420" fill="#134e3a" />
+          <polygon points="200,130 78,315 322,315" fill="#176148" />
+          <polygon points="200,62 105,210 295,210" fill="#1d7557" />
+          <!-- 트리 전구 장식 라인 (은은한 점선) -->
+          <path d="M 135 165 Q 200 190 265 165" stroke="#fde047" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.6" />
+          <path d="M 105 265 Q 200 300 295 265" stroke="#fde047" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.6" />
+          <path d="M 80 365 Q 200 405 320 365" stroke="#fde047" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.6" />
+          <!-- 꼭대기 별 -->
+          <polygon class="star-glow" points="200,16 208,35 228,37 213,50 217,70 200,59 183,70 187,50 172,37 192,35" fill="#facc15" />
+        </svg>
+
+        <!-- 방명록 오너먼트들이 배치되는 레이어 -->
+        <div class="tree-ornaments-layer" id="tree-ornaments-layer"></div>
       </div>
+
+      <p class="tree-hint" id="tree-hint">💡 장식을 누르면 작성된 편지 내용을 볼 수 있어요!</p>
     </section>
+  </div>
+
+  <!-- 메시지 상세 보기 모달 -->
+  <div class="modal-backdrop" id="message-modal" onclick="closeModalOnBackdrop(event)">
+    <div class="letter-card">
+      <div class="letter-header">
+        <div class="letter-author">
+          <span class="letter-icon" id="modal-icon">🎄</span>
+          <span id="modal-nickname">작성자</span>
+        </div>
+        <button type="button" class="close-modal-btn" onclick="closeModal()">✕</button>
+      </div>
+      <div class="letter-body" id="modal-message">메시지 내용</div>
+      <div class="letter-footer">
+        <span id="modal-date">12월 25일 00:00</span>
+        <button type="button" class="delete-btn" id="modal-delete-btn">메시지 삭제</button>
+      </div>
+    </div>
   </div>
 
   <script>
     // ==========================================
-    // 1. 여기에 본인의 Supabase 정보를 입력하세요!
+    // 1. 본인의 Supabase 정보를 입력하세요!
     // ==========================================
     const SUPABASE_URL = 'https://gyryijuvngjhpblxozvc.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5cnlpanV2bmdqaHBibHhvenZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjk1NjgsImV4cCI6MjExMTk0NTU2OH0.vO7q2XWe66N03QX_jNXXCM6_nhvC_fK3Pp9lbNcN_UY';
+    const SUPABASE_ANON_KEY = '여기에_본인의_LEGACY_ANON_PUBLIC_KEY를_한줄로_붙여넣으세요';
+
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // ==========================================
-    // 2. 오너먼트(이모지) 선택 로직
+    // 2. 트리 내부 오너먼트 좌표 슬롯 (위에서 아래로 예쁘게 배치)
+    // ==========================================
+    const TREE_SLOTS = [
+      { x: 50, y: 24 },
+      { x: 41, y: 34 }, { x: 59, y: 34 },
+      { x: 34, y: 44 }, { x: 50, y: 43 }, { x: 66, y: 44 },
+      { x: 28, y: 54 }, { x: 43, y: 53 }, { x: 57, y: 53 }, { x: 72, y: 54 },
+      { x: 23, y: 64 }, { x: 37, y: 63 }, { x: 50, y: 64 }, { x: 63, y: 63 }, { x: 77, y: 64 },
+      { x: 19, y: 74 }, { x: 32, y: 73 }, { x: 44, y: 74 }, { x: 56, y: 74 }, { x: 68, y: 73 }, { x: 81, y: 74 },
+      { x: 25, y: 81 }, { x: 38, y: 80 }, { x: 50, y: 81 }, { x: 62, y: 80 }, { x: 75, y: 81 }
+    ];
+
+    let allMessages = [];
+
+    // ==========================================
+    // 3. 오너먼트(이모지) 선택 로직
     // ==========================================
     let selectedOrnament = '🎄';
     const ornamentBtns = document.querySelectorAll('.ornament-btn');
@@ -410,9 +574,6 @@
       });
     });
 
-    // ==========================================
-    // 3. XSS 방지를 위한 텍스트 이스케이프 함수
-    // ==========================================
     function escapeHTML(str) {
       return str.replace(/[&<>'"]/g, tag => ({
         '&': '&amp;',
@@ -423,56 +584,91 @@
       }[tag]));
     }
 
-    // 날짜 포맷팅
     function formatDate(isoString) {
       const date = new Date(isoString);
       return `${date.getMonth() + 1}월 ${date.getDate()}일 ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
     }
 
     // ==========================================
-    // 4. 방명록 데이터 불러오기
+    // 4. 방명록 데이터 불러오기 & 트리에 장식 걸기
     // ==========================================
     async function loadMessages() {
-      const listEl = document.getElementById('guestbook-list');
+      const layerEl = document.getElementById('tree-ornaments-layer');
       const countEl = document.getElementById('total-count');
+      const hintEl = document.getElementById('tree-hint');
 
       const { data, error } = await supabaseClient
         .from('guestbook')
         .select('id, nickname, message, ornament, created_at')
-        .order('created_at', { ascending: false });
+        .order('created_at', { ascending: true }); // 먼저 쓴 사람부터 트리 위쪽부터 채움
 
       if (error) {
         console.error(error);
-        listEl.innerHTML = '<div class="empty-state">데이터를 불러오지 못했습니다. Supabase 설정을 확인해주세요.</div>';
+        hintEl.textContent = '⚠️ 데이터를 불러오지 못했습니다. Supabase 키 설정을 확인해주세요.';
         return;
       }
 
-      countEl.textContent = `${data.length}개의 메시지`;
+      allMessages = data;
+      countEl.textContent = `${data.length}개의 장식`;
 
       if (data.length === 0) {
-        listEl.innerHTML = '<div class="empty-state">아직 작성된 메시지가 없어요.<br>첫 번째 크리스마스 인사의 주인공이 되어보세요! 🎄</div>';
+        layerEl.innerHTML = '';
+        hintEl.textContent = '🎄 아직 트리가 비어 있어요! 첫 번째 장식을 달아보세요.';
         return;
       }
 
-      listEl.innerHTML = data.map(item => `
-        <article class="entry-card">
-          <div class="entry-top">
-            <div class="entry-author">
-              <span class="entry-ornament">${escapeHTML(item.ornament || '🎄')}</span>
-              <span>${escapeHTML(item.nickname)}</span>
-            </div>
-            <div class="entry-meta">
-              <span>${formatDate(item.created_at)}</span>
-              <button type="button" class="delete-btn" onclick="deleteMessage(${item.id})">삭제</button>
-            </div>
-          </div>
-          <div class="entry-message">${escapeHTML(item.message)}</div>
-        </article>
-      `).join('');
+      hintEl.textContent = '💡 트리에 달린 장식을 누르면 편지 내용을 볼 수 있어요!';
+
+      layerEl.innerHTML = data.map((item, idx) => {
+        // 슬롯 개수를 넘어가면 트리 영역 내 랜덤 좌표에 배치
+        const slot = TREE_SLOTS[idx] || {
+          x: 24 + ((idx * 17) % 52),
+          y: 35 + ((idx * 13) % 45)
+        };
+        const delay = (idx % 5) * 0.4;
+
+        return `
+          <button type="button"
+                  class="ornament-item"
+                  style="left: ${slot.x}%; top: ${slot.y}%; animation-delay: ${delay}s;"
+                  onclick="openMessageModal(${item.id})">
+            <span class="ornament-icon">${escapeHTML(item.ornament || '🎄')}</span>
+            <span class="ornament-name">${escapeHTML(item.nickname)}</span>
+          </button>
+        `;
+      }).join('');
     }
 
     // ==========================================
-    // 5. 방명록 새 글 등록하기
+    // 5. 모달(편지 팝업) 열기 & 닫기
+    // ==========================================
+    function openMessageModal(id) {
+      const item = allMessages.find(m => m.id === id);
+      if (!item) return;
+
+      document.getElementById('modal-icon').textContent = item.ornament || '🎄';
+      document.getElementById('modal-nickname').textContent = item.nickname;
+      document.getElementById('modal-message').textContent = item.message;
+      document.getElementById('modal-date').textContent = formatDate(item.created_at);
+
+      const deleteBtn = document.getElementById('modal-delete-btn');
+      deleteBtn.onclick = () => deleteMessage(item.id);
+
+      document.getElementById('message-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('message-modal').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'message-modal') {
+        closeModal();
+      }
+    }
+
+    // ==========================================
+    // 6. 방명록 새 글 등록하기
     // ==========================================
     document.getElementById('guestbook-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -484,14 +680,14 @@
       if (!nickname || !password || !message) return;
 
       submitBtn.disabled = true;
-      submitBtn.textContent = '트리에 거는 중... 🎄';
+      submitBtn.textContent = '트리에 다는 중... 🎄';
 
       const { error } = await supabaseClient
         .from('guestbook')
         .insert([{ nickname, password, message, ornament: selectedOrnament }]);
 
       submitBtn.disabled = false;
-      submitBtn.textContent = '메시지 남기기 ❄️';
+      submitBtn.textContent = '트리에 장식 걸기 ❄️';
 
       if (error) {
         alert('등록 중 오류가 발생했습니다: ' + error.message);
@@ -502,13 +698,12 @@
     });
 
     // ==========================================
-    // 6. 비밀번호 확인 후 메시지 삭제하기
+    // 7. 비밀번호 확인 후 메시지 삭제하기
     // ==========================================
     async function deleteMessage(id) {
       const inputPw = prompt('작성 시 입력한 비밀번호를 입력하세요:');
       if (!inputPw) return;
 
-      // DB에서 해당 글의 비밀번호 조회
       const { data, error } = await supabaseClient
         .from('guestbook')
         .select('password')
@@ -533,13 +728,14 @@
       if (deleteError) {
         alert('삭제에 실패했습니다.');
       } else {
-        alert('메시지가 삭제되었습니다.');
+        alert('장식이 트리에서 제거되었습니다.');
+        closeModal();
         await loadMessages();
       }
     }
 
     // ==========================================
-    // 7. 눈 내리는 애니메이션 효과
+    // 8. 눈 내리는 애니메이션 효과
     // ==========================================
     const canvas = document.getElementById('snow-canvas');
     const ctx = canvas.getContext('2d');
@@ -581,13 +777,13 @@
 
     drawSnow();
     loadMessages();
-// ==========================================
-    // 8. 유튜브 백그라운드 BGM 제어 (영상 ID: c5SUQgjObwY)
+
+    // ==========================================
+    // 9. 유튜브 백그라운드 BGM 제어 (영상 ID: c5SUQgjObwY)
     // ==========================================
     let ytPlayer;
     let isPlaying = false;
 
-    // 유튜브 IFrame API 스크립트 동적 로드
     const tag = document.createElement('script');
     tag.src = "https://www.youtube.com/iframe_api";
     document.head.appendChild(tag);
@@ -600,7 +796,7 @@
         playerVars: {
           autoplay: 1,
           loop: 1,
-          playlist: 'c5SUQgjObwY', // 무한 반복 재생을 위해 필수
+          playlist: 'c5SUQgjObwY',
           controls: 0,
           showinfo: 0,
           rel: 0,
@@ -608,7 +804,7 @@
         },
         events: {
           onReady: (event) => {
-            event.target.setVolume(60); // 적당한 BGM 볼륨 (0~100)
+            event.target.setVolume(60);
             event.target.playVideo();
           },
           onStateChange: (event) => {
@@ -627,7 +823,6 @@
       });
     }
 
-    // 버튼 클릭 시 재생/일시정지 토글
     function toggleBgm() {
       if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') return;
       if (isPlaying) {
@@ -637,7 +832,6 @@
       }
     }
 
-    // 브라우저 자동재생 차단 우회: 사용자가 화면 어디든 첫 터치/클릭 시 즉시 재생
     function unlockAudioOnFirstInteraction() {
       if (ytPlayer && typeof ytPlayer.playVideo === 'function' && !isPlaying) {
         ytPlayer.playVideo();
