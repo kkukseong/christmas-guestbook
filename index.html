@@ -32,7 +32,7 @@
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
-      padding-bottom: 80px;
+      padding-bottom: 60px;
     }
 
     /* 눈 내리는 배경 */
@@ -323,9 +323,27 @@
 
     .tree-hint {
       text-align: center;
-      margin-top: 12px;
-      font-size: 0.85rem;
-      color: #cbd5e1;
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+
+    /* 하단 경고 및 유의사항 푸터 */
+    .notice-footer {
+      margin-top: 36px;
+      padding: 16px 18px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.8rem;
+      line-height: 1.6;
+      color: #94a3b8;
+    }
+
+    .notice-footer strong {
+      color: #fca5a5;
+      font-weight: 600;
     }
 
     /* 메시지 상세 보기 팝업 (모달) */
@@ -491,7 +509,6 @@
       </div>
 
       <div class="tree-stage">
-        <!-- SVG 크리스마스 트리 그래픽 -->
         <svg class="tree-svg" viewBox="0 0 400 500" preserveAspectRatio="xMidYMid meet">
           <!-- 트리 기둥 -->
           <rect x="176" y="415" width="48" height="55" rx="6" fill="#5c3a21" />
@@ -502,7 +519,7 @@
           <polygon points="200,195 55,420 345,420" fill="#134e3a" />
           <polygon points="200,130 78,315 322,315" fill="#176148" />
           <polygon points="200,62 105,210 295,210" fill="#1d7557" />
-          <!-- 트리 전구 장식 라인 (은은한 점선) -->
+          <!-- 트리 전구 장식 라인 -->
           <path d="M 135 165 Q 200 190 265 165" stroke="#fde047" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.6" />
           <path d="M 105 265 Q 200 300 295 265" stroke="#fde047" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.6" />
           <path d="M 80 365 Q 200 405 320 365" stroke="#fde047" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.6" />
@@ -516,6 +533,12 @@
 
       <p class="tree-hint" id="tree-hint">💡 장식을 누르면 작성된 편지 내용을 볼 수 있어요!</p>
     </section>
+
+    <!-- 하단 경고 및 유의사항 안내 -->
+    <footer class="notice-footer">
+      ⚠️ 모두가 함께 나누는 따뜻한 공간입니다.<br>
+      <strong>타인에 대한 모욕적·조롱성 표현이나 악의적인 비방, 불건전한 내용</strong>이 담긴 메시지는 관리자에 의해 사전 통보 없이 삭제될 수 있습니다.
+    </footer>
   </div>
 
   <!-- 메시지 상세 보기 모달 -->
@@ -538,15 +561,18 @@
 
   <script>
     // ==========================================
-    // 1. 본인의 Supabase 정보를 입력하세요!
+    // 1. 본인의 Supabase 키 & 관리자 비밀번호 설정
     // ==========================================
     const SUPABASE_URL = 'https://gyryijuvngjhpblxozvc.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5cnlpanV2bmdqaHBibHhvenZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjk1NjgsImV4cCI6MjExMTk0NTU2OH0.vO7q2XWe66N03QX_jNXXCM6_nhvC_fK3Pp9lbNcN_UY';
+    
+    // ★ 나만 아는 관리자 마스터 비밀번호를 원하는 값으로 설정하세요!
+    const ADMIN_PASSWORD = 'admin970908';
 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // ==========================================
-    // 2. 트리 내부 오너먼트 좌표 슬롯 (위에서 아래로 예쁘게 배치)
+    // 2. 트리 내부 오너먼트 좌표 슬롯
     // ==========================================
     const TREE_SLOTS = [
       { x: 50, y: 24 },
@@ -600,7 +626,7 @@
       const { data, error } = await supabaseClient
         .from('guestbook')
         .select('id, nickname, message, ornament, created_at')
-        .order('created_at', { ascending: true }); // 먼저 쓴 사람부터 트리 위쪽부터 채움
+        .order('created_at', { ascending: true });
 
       if (error) {
         console.error(error);
@@ -620,7 +646,6 @@
       hintEl.textContent = '💡 트리에 달린 장식을 누르면 편지 내용을 볼 수 있어요!';
 
       layerEl.innerHTML = data.map((item, idx) => {
-        // 슬롯 개수를 넘어가면 트리 영역 내 랜덤 좌표에 배치
         const slot = TREE_SLOTS[idx] || {
           x: 24 + ((idx * 17) % 52),
           y: 35 + ((idx * 13) % 45)
@@ -698,26 +723,29 @@
     });
 
     // ==========================================
-    // 7. 비밀번호 확인 후 메시지 삭제하기
+    // 7. 작성자 또는 관리자 비밀번호 확인 후 삭제
     // ==========================================
     async function deleteMessage(id) {
-      const inputPw = prompt('작성 시 입력한 비밀번호를 입력하세요:');
+      const inputPw = prompt('작성 시 입력한 비밀번호(또는 관리자 비밀번호)를 입력하세요:');
       if (!inputPw) return;
 
-      const { data, error } = await supabaseClient
-        .from('guestbook')
-        .select('password')
-        .eq('id', id)
-        .single();
+      // 관리자 비밀번호가 아닌 경우에만 DB에서 작성자 비밀번호 조회 및 대조
+      if (inputPw !== ADMIN_PASSWORD) {
+        const { data, error } = await supabaseClient
+          .from('guestbook')
+          .select('password')
+          .eq('id', id)
+          .single();
 
-      if (error || !data) {
-        alert('글 정보를 확인할 수 없습니다.');
-        return;
-      }
+        if (error || !data) {
+          alert('글 정보를 확인할 수 없습니다.');
+          return;
+        }
 
-      if (data.password !== inputPw) {
-        alert('비밀번호가 일치하지 않습니다.');
-        return;
+        if (data.password !== inputPw) {
+          alert('비밀번호가 일치하지 않습니다.');
+          return;
+        }
       }
 
       const { error: deleteError } = await supabaseClient
@@ -728,7 +756,7 @@
       if (deleteError) {
         alert('삭제에 실패했습니다.');
       } else {
-        alert('장식이 트리에서 제거되었습니다.');
+        alert(inputPw === ADMIN_PASSWORD ? '관리자 권한으로 메시지가 삭제되었습니다.' : '장식이 트리에서 제거되었습니다.');
         closeModal();
         await loadMessages();
       }
