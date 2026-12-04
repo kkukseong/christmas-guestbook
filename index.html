@@ -285,6 +285,52 @@
       font-weight: 600;
     }
 
+    /* 트리 페이지네이션 컨트롤 바 */
+    .tree-pagination {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .tree-pagination.visible {
+      display: flex;
+    }
+
+    .page-btn {
+      background: rgba(40, 10, 16, 0.85);
+      border: 1.5px solid var(--gold-main);
+      color: var(--gold-light);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      background: rgba(234, 179, 8, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .page-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .page-indicator {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 5px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(234, 179, 8, 0.35);
+    }
+
     /* 커다란 크리스마스 트리 무대 */
     .tree-stage {
       position: relative;
@@ -545,7 +591,14 @@
     <section>
       <div class="tree-header">
         <h2>우리들의 크리스마스 트리</h2>
-        <span class="count-badge" id="total-count">0개의 장식</span>
+        <span class="count-badge" id="total-count">총 0개의 장식</span>
+      </div>
+
+      <!-- 트리 페이지네이션 컨트롤 (25개 초과 시 자동 활성화) -->
+      <div class="tree-pagination" id="tree-pagination">
+        <button type="button" class="page-btn" id="prev-tree-btn" onclick="changeTreePage(-1)">◀ 이전 트리</button>
+        <span class="page-indicator" id="page-indicator">1 / 1 트리</span>
+        <button type="button" class="page-btn" id="next-tree-btn" onclick="changeTreePage(1)">다음 트리 ▶</button>
       </div>
 
       <div class="tree-stage">
@@ -611,8 +664,9 @@
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     // ==========================================
-    // 2. 트리 내부 오너먼트 좌표 슬롯
+    // 2. 트리 1그루당 정원(25개) 및 황금 좌표 슬롯
     // ==========================================
+    const ITEMS_PER_TREE = 25;
     const TREE_SLOTS = [
       { x: 50, y: 24 },
       { x: 41, y: 34 }, { x: 59, y: 34 },
@@ -620,10 +674,11 @@
       { x: 28, y: 54 }, { x: 43, y: 53 }, { x: 57, y: 53 }, { x: 72, y: 54 },
       { x: 23, y: 64 }, { x: 37, y: 63 }, { x: 50, y: 64 }, { x: 63, y: 63 }, { x: 77, y: 64 },
       { x: 19, y: 74 }, { x: 32, y: 73 }, { x: 44, y: 74 }, { x: 56, y: 74 }, { x: 68, y: 73 }, { x: 81, y: 74 },
-      { x: 25, y: 81 }, { x: 38, y: 80 }, { x: 50, y: 81 }, { x: 62, y: 80 }, { x: 75, y: 81 }
+      { x: 26, y: 81 }, { x: 42, y: 80 }, { x: 58, y: 80 }, { x: 74, y: 81 }
     ];
 
     let allMessages = [];
+    let currentTreePage = 1;
 
     // ==========================================
     // 3. 오너먼트(이모지) 선택 로직
@@ -655,10 +710,9 @@
     }
 
     // ==========================================
-    // 4. 방명록 데이터 불러오기 & 트리에 장식 걸기
+    // 4. 방명록 데이터 불러오기 & 현재 페이지 트리 렌더링
     // ==========================================
-    async function loadMessages() {
-      const layerEl = document.getElementById('tree-ornaments-layer');
+    async function loadMessages(goToLastPage = false) {
       const countEl = document.getElementById('total-count');
       const hintEl = document.getElementById('tree-hint');
 
@@ -674,21 +728,52 @@
       }
 
       allMessages = data;
-      countEl.textContent = `${data.length}개의 장식`;
+      countEl.textContent = `총 ${data.length}개의 장식`;
 
-      if (data.length === 0) {
+      const totalPages = Math.max(1, Math.ceil(allMessages.length / ITEMS_PER_TREE));
+      if (goToLastPage) {
+        currentTreePage = totalPages;
+      } else if (currentTreePage > totalPages) {
+        currentTreePage = totalPages;
+      }
+
+      renderCurrentTree();
+    }
+
+    function renderCurrentTree() {
+      const layerEl = document.getElementById('tree-ornaments-layer');
+      const hintEl = document.getElementById('tree-hint');
+      const paginationEl = document.getElementById('tree-pagination');
+      const pageIndicatorEl = document.getElementById('page-indicator');
+      const prevBtn = document.getElementById('prev-tree-btn');
+      const nextBtn = document.getElementById('next-tree-btn');
+
+      if (allMessages.length === 0) {
         layerEl.innerHTML = '';
+        paginationEl.classList.remove('visible');
         hintEl.textContent = '🎄 아직 트리가 비어 있어요! 첫 번째 장식을 달아보세요.';
         return;
       }
 
+      const totalPages = Math.ceil(allMessages.length / ITEMS_PER_TREE);
+
+      // 트리가 2그루 이상일 때만 페이지 넘김 바 표시
+      if (totalPages > 1) {
+        paginationEl.classList.add('visible');
+        pageIndicatorEl.textContent = `${currentTreePage} / ${totalPages} 번째 트리`;
+        prevBtn.disabled = currentTreePage <= 1;
+        nextBtn.disabled = currentTreePage >= totalPages;
+      } else {
+        paginationEl.classList.remove('visible');
+      }
+
       hintEl.textContent = '💡 트리에 달린 장식을 누르면 편지 내용을 볼 수 있어요!';
 
-      layerEl.innerHTML = data.map((item, idx) => {
-        const slot = TREE_SLOTS[idx] || {
-          x: 24 + ((idx * 17) % 52),
-          y: 35 + ((idx * 13) % 45)
-        };
+      const startIndex = (currentTreePage - 1) * ITEMS_PER_TREE;
+      const pageItems = allMessages.slice(startIndex, startIndex + ITEMS_PER_TREE);
+
+      layerEl.innerHTML = pageItems.map((item, idx) => {
+        const slot = TREE_SLOTS[idx];
         const delay = (idx % 5) * 0.4;
 
         return `
@@ -701,6 +786,14 @@
           </button>
         `;
       }).join('');
+    }
+
+    function changeTreePage(delta) {
+      const totalPages = Math.max(1, Math.ceil(allMessages.length / ITEMS_PER_TREE));
+      const nextPage = currentTreePage + delta;
+      if (nextPage < 1 || nextPage > totalPages) return;
+      currentTreePage = nextPage;
+      renderCurrentTree();
     }
 
     // ==========================================
@@ -732,7 +825,7 @@
     }
 
     // ==========================================
-    // 6. 방명록 새 글 등록하기
+    // 6. 방명록 새 글 등록하기 (등록 후 최신 트리로 이동)
     // ==========================================
     document.getElementById('guestbook-form').addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -757,7 +850,7 @@
         alert('등록 중 오류가 발생했습니다: ' + error.message);
       } else {
         document.getElementById('message').value = '';
-        await loadMessages();
+        await loadMessages(true); // 방금 달린 장식이 있는 마지막 트리로 이동
       }
     });
 
@@ -796,7 +889,7 @@
       } else {
         alert(inputPw === ADMIN_PASSWORD ? '관리자 권한으로 메시지가 삭제되었습니다.' : '장식이 트리에서 제거되었습니다.');
         closeModal();
-        await loadMessages();
+        await loadMessages(false);
       }
     }
 
@@ -840,7 +933,7 @@
     }
 
     drawSnow();
-    loadMessages();
+    loadMessages(false);
 
     // ==========================================
     // 9. 유튜브 백그라운드 BGM 제어 (영상 ID: c5SUQgjObwY)
