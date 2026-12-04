@@ -290,9 +290,59 @@
       header h1 { font-size: 1.65rem; }
       .input-row { grid-template-columns: 1fr; }
     }
+/* BGM 토글 버튼 & 숨겨진 유튜브 플레이어 */
+    .bgm-btn {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 99;
+      background: rgba(11, 25, 44, 0.75);
+      border: 1px solid var(--gold);
+      color: #f9e79f;
+      padding: 8px 14px;
+      border-radius: 24px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: all 0.2s;
+    }
+
+    .bgm-btn:hover {
+      transform: scale(1.05);
+      background: rgba(212, 175, 55, 0.25);
+    }
+
+    .bgm-btn.playing {
+      background: rgba(30, 111, 92, 0.85);
+      border-color: #6ee7b7;
+      color: #ffffff;
+    }
+
+    #yt-bgm-wrapper {
+      position: fixed;
+      width: 1px;
+      height: 1px;
+      opacity: 0.01;
+      pointer-events: none;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+    }
   </style>
 </head>
 <body>
+<!-- BGM 컨트롤 버튼 & 숨겨진 유튜브 프레임 -->
+  <button type="button" class="bgm-btn" id="bgm-toggle" onclick="toggleBgm()">
+    🔇 캐럴 켜기
+  </button>
+  <div id="yt-bgm-wrapper">
+    <div id="yt-player"></div>
+  </div>
   <canvas id="snow-canvas"></canvas>
 
   <div class="container">
@@ -531,6 +581,73 @@
 
     drawSnow();
     loadMessages();
+// ==========================================
+    // 8. 유튜브 백그라운드 BGM 제어 (영상 ID: c5SUQgjObwY)
+    // ==========================================
+    let ytPlayer;
+    let isPlaying = false;
+
+    // 유튜브 IFrame API 스크립트 동적 로드
+    const tag = document.createElement('script');
+    tag.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(tag);
+
+    function onYouTubeIframeAPIReady() {
+      ytPlayer = new YT.Player('yt-player', {
+        height: '1',
+        width: '1',
+        videoId: 'c5SUQgjObwY',
+        playerVars: {
+          autoplay: 1,
+          loop: 1,
+          playlist: 'c5SUQgjObwY', // 무한 반복 재생을 위해 필수
+          controls: 0,
+          showinfo: 0,
+          rel: 0,
+          playsinline: 1
+        },
+        events: {
+          onReady: (event) => {
+            event.target.setVolume(60); // 적당한 BGM 볼륨 (0~100)
+            event.target.playVideo();
+          },
+          onStateChange: (event) => {
+            const btn = document.getElementById('bgm-toggle');
+            if (event.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+              btn.textContent = '🎵 캐럴 재생 중';
+              btn.classList.add('playing');
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              isPlaying = false;
+              btn.textContent = '🔇 캐럴 켜기';
+              btn.classList.remove('playing');
+            }
+          }
+        }
+      });
+    }
+
+    // 버튼 클릭 시 재생/일시정지 토글
+    function toggleBgm() {
+      if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') return;
+      if (isPlaying) {
+        ytPlayer.pauseVideo();
+      } else {
+        ytPlayer.playVideo();
+      }
+    }
+
+    // 브라우저 자동재생 차단 우회: 사용자가 화면 어디든 첫 터치/클릭 시 즉시 재생
+    function unlockAudioOnFirstInteraction() {
+      if (ytPlayer && typeof ytPlayer.playVideo === 'function' && !isPlaying) {
+        ytPlayer.playVideo();
+      }
+      document.removeEventListener('click', unlockAudioOnFirstInteraction);
+      document.removeEventListener('touchstart', unlockAudioOnFirstInteraction);
+    }
+
+    document.addEventListener('click', unlockAudioOnFirstInteraction);
+    document.addEventListener('touchstart', unlockAudioOnFirstInteraction);
   </script>
 </body>
 </html>
