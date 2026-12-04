@@ -9,14 +9,17 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg-top: #091526;
-      --bg-bottom: #183454;
-      --card-bg: rgba(255, 255, 255, 0.95);
-      --accent-red: #c0392b;
-      --accent-green: #1e6f5c;
-      --gold: #f1c40f;
-      --text-dark: #222222;
-      --text-muted: #64748b;
+      --bg-top: #2c070b;
+      --bg-mid: #4a0e17;
+      --bg-bottom: #0d2b1d;
+      --card-bg: #fffdf7;
+      --accent-red: #b91c1c;
+      --accent-green: #14532d;
+      --gold-light: #fef08a;
+      --gold-main: #eab308;
+      --gold-dark: #ca8a04;
+      --text-dark: #1f2937;
+      --text-muted: #6b7280;
     }
 
     * {
@@ -27,15 +30,15 @@
 
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      background: radial-gradient(circle at 50% 0%, #63111d 0%, var(--bg-mid) 45%, var(--bg-bottom) 100%);
       color: #ffffff;
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
-      padding-bottom: 60px;
+      padding-bottom: 64px;
     }
 
-    /* 눈 내리는 배경 */
+    /* 눈 & 금빛 반짝이 배경 */
     #snow-canvas {
       position: fixed;
       top: 0;
@@ -52,10 +55,10 @@
       top: 16px;
       right: 16px;
       z-index: 90;
-      background: rgba(9, 21, 38, 0.8);
-      border: 1px solid var(--gold);
-      color: #fef08a;
-      padding: 8px 14px;
+      background: rgba(44, 7, 11, 0.85);
+      border: 1.5px solid var(--gold-main);
+      color: var(--gold-light);
+      padding: 8px 15px;
       border-radius: 24px;
       font-size: 0.82rem;
       font-weight: 600;
@@ -64,14 +67,18 @@
       display: flex;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 4px 16px rgba(234, 179, 8, 0.25);
       transition: all 0.2s;
     }
 
-    .bgm-btn:hover { transform: scale(1.05); }
+    .bgm-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 20px rgba(234, 179, 8, 0.45);
+    }
+
     .bgm-btn.playing {
-      background: rgba(30, 111, 92, 0.9);
-      border-color: #6ee7b7;
+      background: linear-gradient(135deg, #14532d, #166534);
+      border-color: var(--gold-light);
       color: #ffffff;
     }
 
@@ -89,52 +96,76 @@
     .container {
       max-width: 640px;
       margin: 0 auto;
-      padding: 56px 20px 20px;
+      padding: 58px 20px 20px;
       position: relative;
       z-index: 2;
     }
 
     header {
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 32px;
     }
 
     .badge {
       display: inline-block;
-      background: rgba(241, 196, 15, 0.15);
-      border: 1px solid var(--gold);
-      color: #fef08a;
+      background: linear-gradient(90deg, rgba(234, 179, 8, 0.2), rgba(254, 240, 138, 0.15));
+      border: 1.5px solid var(--gold-main);
+      color: var(--gold-light);
       font-size: 0.82rem;
-      padding: 4px 14px;
+      font-weight: 600;
+      padding: 5px 16px;
       border-radius: 20px;
-      margin-bottom: 12px;
-      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+      letter-spacing: 0.8px;
+      box-shadow: 0 0 15px rgba(234, 179, 8, 0.25);
     }
 
     header h1 {
       font-family: 'Gowun Batang', serif;
-      font-size: 1.95rem;
+      font-size: 2rem;
       font-weight: 700;
-      line-height: 1.35;
-      margin-bottom: 10px;
-      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+      line-height: 1.38;
+      margin-bottom: 12px;
+      background: linear-gradient(180deg, #ffffff 15%, #fef08a 75%, #eab308 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.45));
     }
 
     header p {
-      color: #cbd5e1;
+      color: #f3e8e8;
       font-size: 0.94rem;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
-    /* 작성 폼 카드 */
+    .creator-credit {
+      display: inline-block;
+      margin-top: 14px;
+      padding: 5px 14px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(234, 179, 8, 0.4);
+      border-radius: 999px;
+      font-size: 0.84rem;
+      color: #fde68a;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .creator-credit strong {
+      color: #ffffff;
+      font-weight: 700;
+      text-shadow: 0 0 8px rgba(250, 204, 21, 0.7);
+    }
+
+    /* 작성 폼 카드 (크림 화이트 + 레드 & 골드 포인트) */
     .form-card {
       background: var(--card-bg);
       color: var(--text-dark);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
-      margin-bottom: 42px;
-      border-top: 5px solid var(--accent-red);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45), 0 0 0 2px rgba(234, 179, 8, 0.55);
+      margin-bottom: 44px;
+      border-top: 6px solid var(--accent-red);
+      position: relative;
     }
 
     .ornament-picker {
@@ -147,13 +178,13 @@
 
     .ornament-picker span {
       font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
+      font-weight: 700;
+      color: var(--accent-red);
       margin-right: 4px;
     }
 
     .ornament-btn {
-      background: #f1f5f9;
+      background: #fdf2f2;
       border: 2px solid transparent;
       border-radius: 10px;
       font-size: 1.3rem;
@@ -163,8 +194,9 @@
     }
 
     .ornament-btn.active {
-      background: #fef2f2;
-      border-color: var(--accent-red);
+      background: #fef9c3;
+      border-color: var(--gold-dark);
+      box-shadow: 0 2px 8px rgba(202, 138, 4, 0.3);
       transform: scale(1.08);
     }
 
@@ -178,7 +210,7 @@
     input, textarea {
       width: 100%;
       padding: 12px 14px;
-      border: 1px solid #cbd5e1;
+      border: 1.5px solid #e5e7eb;
       border-radius: 10px;
       font-family: inherit;
       font-size: 0.95rem;
@@ -188,7 +220,8 @@
 
     input:focus, textarea:focus {
       outline: none;
-      border-color: var(--accent-green);
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.18);
     }
 
     textarea {
@@ -201,19 +234,23 @@
     .submit-btn {
       width: 100%;
       padding: 14px;
-      background: var(--accent-green);
-      color: #ffffff;
-      border: none;
-      border-radius: 10px;
-      font-size: 1rem;
-      font-weight: 600;
+      background: linear-gradient(135deg, #15803d 0%, #14532d 100%);
+      color: #fef9c3;
+      border: 1.5px solid var(--gold-main);
+      border-radius: 12px;
+      font-size: 1.02rem;
+      font-weight: 700;
       cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
+      box-shadow: 0 6px 18px rgba(20, 83, 45, 0.4);
+      transition: all 0.2s;
     }
 
-    .submit-btn:hover { background: #165647; }
+    .submit-btn:hover {
+      background: linear-gradient(135deg, #166534 0%, #052e16 100%);
+      box-shadow: 0 8px 22px rgba(234, 179, 8, 0.35);
+    }
     .submit-btn:active { transform: scale(0.99); }
-    .submit-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    .submit-btn:disabled { background: #9ca3af; border-color: #9ca3af; cursor: not-allowed; }
 
     /* 트리 섹션 헤더 */
     .tree-header {
@@ -226,14 +263,19 @@
 
     .tree-header h2 {
       font-family: 'Gowun Batang', serif;
-      font-size: 1.25rem;
+      font-size: 1.3rem;
+      color: var(--gold-light);
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
     }
 
     .count-badge {
-      background: rgba(255, 255, 255, 0.15);
-      padding: 4px 12px;
-      border-radius: 12px;
+      background: rgba(185, 28, 28, 0.75);
+      border: 1px solid var(--gold-main);
+      color: var(--gold-light);
+      padding: 4px 13px;
+      border-radius: 14px;
       font-size: 0.85rem;
+      font-weight: 600;
     }
 
     /* 커다란 크리스마스 트리 무대 */
@@ -243,10 +285,10 @@
       max-width: 480px;
       margin: 0 auto;
       aspect-ratio: 4 / 5;
-      background: radial-gradient(circle at 50% 45%, rgba(255, 243, 176, 0.12) 0%, rgba(9, 21, 38, 0.4) 75%);
-      border-radius: 24px;
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+      background: radial-gradient(circle at 50% 42%, rgba(254, 240, 138, 0.2) 0%, rgba(13, 43, 29, 0.65) 75%);
+      border-radius: 26px;
+      border: 2px solid rgba(234, 179, 8, 0.55);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(234, 179, 8, 0.12);
       overflow: hidden;
     }
 
@@ -257,16 +299,16 @@
     }
 
     .star-glow {
-      animation: pulseStar 2s infinite alternate ease-in-out;
+      animation: pulseStar 1.8s infinite alternate ease-in-out;
       transform-origin: 200px 44px;
     }
 
     @keyframes pulseStar {
-      from { transform: scale(0.95); filter: drop-shadow(0 0 6px #fde047); }
-      to { transform: scale(1.08); filter: drop-shadow(0 0 16px #facc15); }
+      from { transform: scale(0.95); filter: drop-shadow(0 0 8px #fef08a); }
+      to { transform: scale(1.1); filter: drop-shadow(0 0 22px #facc15); }
     }
 
-    /* 트리에 매달리는 오너먼트 + 이름표 */
+    /* 트리에 매달리는 오너먼트 + 금빛 이름표 */
     .tree-ornaments-layer {
       position: absolute;
       inset: 0;
@@ -290,7 +332,7 @@
 
     .ornament-item:hover {
       z-index: 15;
-      transform: translate(-50%, -50%) scale(1.18);
+      transform: translate(-50%, -50%) scale(1.2);
       animation-play-state: paused;
     }
 
@@ -300,45 +342,45 @@
     }
 
     .ornament-icon {
-      font-size: 2.05rem;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+      font-size: 2.1rem;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
       line-height: 1;
     }
 
     .ornament-name {
       margin-top: 3px;
-      background: rgba(255, 255, 255, 0.94);
-      color: #1e293b;
+      background: linear-gradient(180deg, #fffdf7 0%, #fef9c3 100%);
+      color: #451a03;
       font-size: 0.72rem;
       font-weight: 700;
-      padding: 2px 7px;
+      padding: 2px 8px;
       border-radius: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-      max-width: 76px;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
+      max-width: 78px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      border: 1px solid #e2e8f0;
+      border: 1px solid var(--gold-main);
     }
 
     .tree-hint {
       text-align: center;
       margin-top: 14px;
       font-size: 0.88rem;
-      color: #e2e8f0;
+      color: #fef08a;
     }
 
     /* 하단 경고 및 유의사항 푸터 */
     .notice-footer {
       margin-top: 36px;
       padding: 16px 18px;
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 12px;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(234, 179, 8, 0.25);
+      border-radius: 14px;
       text-align: center;
       font-size: 0.8rem;
       line-height: 1.6;
-      color: #94a3b8;
+      color: #d1d5db;
     }
 
     .notice-footer strong {
@@ -350,8 +392,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.68);
-      backdrop-filter: blur(4px);
+      background: rgba(20, 5, 8, 0.75);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -370,14 +412,14 @@
     }
 
     .letter-card {
-      background: #fffdf9;
-      color: #1e293b;
+      background: #fffdf7;
+      color: #1f2937;
       width: 100%;
       max-width: 420px;
-      border-radius: 20px;
+      border-radius: 22px;
       padding: 26px 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
-      border-top: 6px solid var(--accent-red);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--gold-main);
+      border-top: 7px solid var(--accent-red);
       position: relative;
     }
 
@@ -385,7 +427,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px dashed #cbd5e1;
+      border-bottom: 1.5px dashed #facc15;
       padding-bottom: 12px;
       margin-bottom: 16px;
     }
@@ -394,37 +436,40 @@
       display: flex;
       align-items: center;
       gap: 8px;
-      font-size: 1.1rem;
+      font-size: 1.12rem;
       font-weight: 700;
+      color: #7f1d1d;
     }
 
     .letter-icon {
-      font-size: 1.6rem;
+      font-size: 1.65rem;
     }
 
     .close-modal-btn {
-      background: #f1f5f9;
-      border: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       cursor: pointer;
-      color: #475569;
+      color: var(--accent-red);
+      font-weight: 700;
     }
 
     .letter-body {
       font-family: 'Gowun Batang', serif;
       font-size: 1.05rem;
       line-height: 1.75;
-      color: #334155;
+      color: #1f2937;
       white-space: pre-wrap;
       word-break: break-word;
-      min-height: 100px;
+      min-height: 105px;
       margin-bottom: 20px;
-      background: #faf6f0;
+      background: #fefce8;
+      border: 1px solid #fef08a;
       padding: 16px;
-      border-radius: 12px;
+      border-radius: 14px;
     }
 
     .letter-footer {
@@ -432,14 +477,14 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.82rem;
-      color: #64748b;
+      color: #6b7280;
     }
 
     .delete-btn {
       background: none;
       border: 1px solid #fecaca;
       color: var(--accent-red);
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 8px;
       font-size: 0.8rem;
       cursor: pointer;
@@ -450,10 +495,10 @@
     }
 
     @media (max-width: 480px) {
-      header h1 { font-size: 1.6rem; }
+      header h1 { font-size: 1.65rem; }
       .input-row { grid-template-columns: 1fr; }
-      .ornament-icon { font-size: 1.75rem; }
-      .ornament-name { font-size: 0.66rem; max-width: 62px; }
+      .ornament-icon { font-size: 1.78rem; }
+      .ornament-name { font-size: 0.66rem; max-width: 64px; }
     }
   </style>
 </head>
@@ -469,13 +514,12 @@
   </div>
 
   <div class="container">
-<header>
-      <div class="badge">MERRY CHRISTMAS & HAPPY NEW YEAR</div>
-      <h1>따뜻한 연말, 서로의 안부를<br>트리에 걸어주세요 ✨</h1>
+    <header>
+      <div class="badge">✨ MERRY CHRISTMAS & HAPPY NEW YEAR ✨</div>
+      <h1>따뜻한 연말, 서로의 안부를<br>트리에 걸어주세요 🎄</h1>
       <p>장식을 고르고 메시지를 남기면 트리에 오너먼트가 달립니다.<br>트리의 장식을 클릭해 친구들의 편지를 읽어보세요!</p>
-      
-      <div style="margin-top: 14px; font-size: 0.85rem; color: #e2e8f0; opacity: 0.9;">
-        밤새 눈 내리게 만든 사람: <span style="color: #fef08a; font-weight: 600;">강성국</span> 🎄
+      <div class="creator-credit">
+        밤새 눈 내리게 만든 사람: <strong>강성국</strong> 🎄
       </div>
     </header>
 
@@ -501,7 +545,7 @@
 
         <textarea id="message" placeholder="여기에 따뜻한 연말 & 새해 인사를 적어주세요!" maxlength="500" required></textarea>
 
-        <button type="submit" class="submit-btn" id="submit-btn">트리에 장식 걸기 ❄️</button>
+        <button type="submit" class="submit-btn" id="submit-btn">트리에 황금 장식 걸기 ✨</button>
       </form>
     </section>
 
@@ -517,18 +561,23 @@
           <!-- 트리 기둥 -->
           <rect x="176" y="415" width="48" height="55" rx="6" fill="#5c3a21" />
           <rect x="176" y="415" width="24" height="55" rx="4" fill="#4a2e1a" />
-          <!-- 바닥 눈 언덕 -->
-          <ellipse cx="200" cy="472" rx="150" ry="18" fill="rgba(255, 255, 255, 0.18)" />
-          <!-- 트리 잎 3단 -->
-          <polygon points="200,195 55,420 345,420" fill="#134e3a" />
-          <polygon points="200,130 78,315 322,315" fill="#176148" />
-          <polygon points="200,62 105,210 295,210" fill="#1d7557" />
-          <!-- 트리 전구 장식 라인 -->
-          <path d="M 135 165 Q 200 190 265 165" stroke="#fde047" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.6" />
-          <path d="M 105 265 Q 200 300 295 265" stroke="#fde047" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.6" />
-          <path d="M 80 365 Q 200 405 320 365" stroke="#fde047" stroke-width="2" stroke-dasharray="4 8" fill="none" opacity="0.6" />
-          <!-- 꼭대기 별 -->
-          <polygon class="star-glow" points="200,16 208,35 228,37 213,50 217,70 200,59 183,70 187,50 172,37 192,35" fill="#facc15" />
+          <!-- 바닥 금빛 눈 언덕 -->
+          <ellipse cx="200" cy="472" rx="155" ry="18" fill="rgba(254, 240, 138, 0.22)" />
+          <!-- 트리 잎 3단 (풍성한 에메랄드 그린) -->
+          <polygon points="200,195 55,420 345,420" fill="#14532d" />
+          <polygon points="200,130 78,315 322,315" fill="#166534" />
+          <polygon points="200,62 105,210 295,210" fill="#15803d" />
+          <!-- 화려한 골드 & 레드 전구 가랜드 라인 -->
+          <path d="M 135 165 Q 200 192 265 165" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 7" fill="none" opacity="0.85" />
+          <path d="M 105 265 Q 200 302 295 265" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 7" fill="none" opacity="0.85" />
+          <path d="M 80 365 Q 200 408 320 365" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 7" fill="none" opacity="0.85" />
+          <!-- 트리 아래 작은 선물 상자 데코 -->
+          <rect x="108" y="438" width="28" height="24" rx="3" fill="#b91c1c" />
+          <rect x="120" y="438" width="4" height="24" fill="#facc15" />
+          <rect x="262" y="442" width="24" height="20" rx="3" fill="#eab308" />
+          <rect x="272" y="442" width="4" height="20" fill="#b91c1c" />
+          <!-- 꼭대기 왕별 -->
+          <polygon class="star-glow" points="200,14 209,35 231,37 214,51 219,72 200,60 181,72 186,51 169,37 191,35" fill="#facc15" />
         </svg>
 
         <!-- 방명록 오너먼트들이 배치되는 레이어 -->
@@ -539,11 +588,9 @@
     </section>
 
     <!-- 하단 경고 및 유의사항 안내 -->
-<footer class="notice-footer">
+    <footer class="notice-footer">
       ⚠️ 모두가 함께 나누는 따뜻한 공간입니다.<br>
       <strong>타인에 대한 모욕적·조롱성 표현이나 악의적인 비방, 불건전한 내용</strong>이 담긴 메시지는 관리자에 의해 사전 통보 없이 삭제될 수 있습니다.
-    </footer>
-      </div>
     </footer>
   </div>
 
@@ -572,7 +619,7 @@
     const SUPABASE_URL = 'https://gyryijuvngjhpblxozvc.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd5cnlpanV2bmdqaHBibHhvenZjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYzNjk1NjgsImV4cCI6MjExMTk0NTU2OH0.vO7q2XWe66N03QX_jNXXCM6_nhvC_fK3Pp9lbNcN_UY';
     
-    // ★ 나만 아는 관리자 마스터 비밀번호를 원하는 값으로 설정하세요!
+    // ★ 나만 아는 관리자 마스터 비밀번호를 입력하세요!
     const ADMIN_PASSWORD = 'admin970908';
 
     const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -711,14 +758,14 @@
       if (!nickname || !password || !message) return;
 
       submitBtn.disabled = true;
-      submitBtn.textContent = '트리에 다는 중... 🎄';
+      submitBtn.textContent = '트리에 다는 중... ✨';
 
       const { error } = await supabaseClient
         .from('guestbook')
         .insert([{ nickname, password, message, ornament: selectedOrnament }]);
 
       submitBtn.disabled = false;
-      submitBtn.textContent = '트리에 장식 걸기 ❄️';
+      submitBtn.textContent = '트리에 황금 장식 걸기 ✨';
 
       if (error) {
         alert('등록 중 오류가 발생했습니다: ' + error.message);
@@ -735,7 +782,6 @@
       const inputPw = prompt('작성 시 입력한 비밀번호(또는 관리자 비밀번호)를 입력하세요:');
       if (!inputPw) return;
 
-      // 관리자 비밀번호가 아닌 경우에만 DB에서 작성자 비밀번호 조회 및 대조
       if (inputPw !== ADMIN_PASSWORD) {
         const { data, error } = await supabaseClient
           .from('guestbook')
@@ -769,7 +815,7 @@
     }
 
     // ==========================================
-    // 8. 눈 내리는 애니메이션 효과
+    // 8. 눈 & 금빛 반짝이(스타더스트) 애니메이션
     // ==========================================
     const canvas = document.getElementById('snow-canvas');
     const ctx = canvas.getContext('2d');
@@ -781,24 +827,22 @@
       height = canvas.height = window.innerHeight;
     });
 
-    const flakes = Array.from({ length: 70 }, () => ({
+    const flakes = Array.from({ length: 85 }, (_, i) => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() * 3 + 1,
-      d: Math.random() * 1 + 0.5
+      r: Math.random() * 2.8 + 1,
+      d: Math.random() * 1 + 0.45,
+      isGold: i % 4 === 0 // 4개 중 1개는 반짝이는 금빛 입자
     }));
 
     function drawSnow() {
       ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
-      ctx.beginPath();
       flakes.forEach(f => {
-        ctx.moveTo(f.x, f.y);
+        ctx.beginPath();
+        ctx.fillStyle = f.isGold ? 'rgba(254, 240, 138, 0.85)' : 'rgba(255, 255, 255, 0.8)';
         ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-      });
-      ctx.fill();
+        ctx.fill();
 
-      flakes.forEach(f => {
         f.y += f.d;
         f.x += Math.sin(f.y * 0.01) * 0.5;
         if (f.y > height) {
